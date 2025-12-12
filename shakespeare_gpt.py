@@ -117,6 +117,22 @@ for iter in range(max_iters):
     loss.backward()
     optimizer.step()
 
+# Save the model
+print("\nSaving model...")
+torch.save({
+    'model_state_dict': model.state_dict(),
+    'char2idx': char2idx,
+    'idx2char': idx2char,
+    'vocab_size': vocab_size,
+    'hyperparameters': {
+        'block_size': block_size,
+        'embedding_dim': embedding_dim,
+        'n_heads': n_heads,
+        'n_layers': n_layers
+    }
+}, 'shakespeare_model.pt')
+print("Model saved to shakespeare_model.pt")
+
 print("\n" + "="*60)
 print("Training complete! Generating Shakespeare-style text...")
 print("="*60 + "\n")
