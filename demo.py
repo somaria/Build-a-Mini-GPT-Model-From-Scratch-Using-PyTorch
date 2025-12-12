@@ -6,9 +6,10 @@ import random
 from transformer_blocks import Block
 
 
+device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
 print("Torch version:", torch.__version__)
-print("CUDA available:", torch.cuda.is_available())
-print("GPU name:", torch.cuda.get_device_name(0) if torch.cuda.is_available() else "None")
+print("Device:", device)
+print("MPS available:", torch.backends.mps.is_available())
 
 corpus = [
     "hello friends how are you",
@@ -20,7 +21,17 @@ corpus = [
     "i love eating samosas and drinking tea",
     "holi is my favorite festival",
     "diwali brings lights and sweets",
-    "india won the cricket match"
+    "india won the cricket match",
+    "good morning everyone have a great day",
+    "the weather is pleasant today",
+    "bangalore is known for its gardens",
+    "i enjoy reading books in the evening",
+    "the movie was really entertaining",
+    "let us go to the market together",
+    "my favorite food is biryani",
+    "the sunset looks beautiful from here",
+    "cricket is a popular sport in india",
+    "thank you for your help and support"
 ]
 
 corpus = [s + " <END>" for s in corpus]
@@ -53,8 +64,8 @@ epochs = 1500
 
 def get_batch(batch_size=16):
     ix = torch.randint(len(data) - block_size, (batch_size,))  
-    x = torch.stack([data[i:i+block_size] for i in ix])  
-    y = torch.stack([data[i+1:i+block_size+1] for i in ix]) 
+    x = torch.stack([data[i:i+block_size] for i in ix]).to(device)  
+    y = torch.stack([data[i+1:i+block_size+1] for i in ix]).to(device) 
     return x, y
 
 
@@ -98,7 +109,7 @@ class TinyGPT(nn.Module):
 
 
 
-model = TinyGPT()
+model = TinyGPT().to(device)
 optimizer = torch.optim.AdamW(model.parameters(), lr=lr)
 
 for step in range(epochs):
@@ -112,7 +123,7 @@ for step in range(epochs):
 
 
 
-context = torch.tensor([[word2idx["hello"]]], dtype=torch.long)
+context = torch.tensor([[word2idx["Mumbai"]]], dtype=torch.long).to(device)
 out = model.generate(context, max_new_tokens=15)
 
 print("\nGenerated text:\n")
